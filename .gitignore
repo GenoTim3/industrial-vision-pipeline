@@ -14,3 +14,5 @@ outputs/*
 !outputs/.gitkeep
 # Raw images: commit a small sample or use Git LFS / shared drive if large
 # data/raw/*.png
+# generated test data
+data/synthetic/
