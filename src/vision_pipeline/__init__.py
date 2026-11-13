@@ -1,0 +1,1 @@
+"""Classical industrial vision pipeline."""

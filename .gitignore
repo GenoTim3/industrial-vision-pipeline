@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.DS_Store
+.idea/
+.vscode/
+# Trained models and generated output are reproducible
+models/*.joblib
+outputs/*
+!outputs/figures/
+!outputs/.gitkeep
+# Raw images: commit a small sample or use Git LFS / shared drive if large
+# data/raw/*.png
