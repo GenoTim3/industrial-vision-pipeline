@@ -1,8 +1,8 @@
 """Generate fake labeled images (circles, squares, triangles) to test the pipeline
 before real photos exist.
 
-    python -m vision_pipeline.synthetic --n 25
-    python -m vision_pipeline.train --images data/synthetic --labels data/synthetic/labels.csv
+    python3 -m vision_pipeline.synthetic --n 25
+    python3 -m vision_pipeline.train --images data/synthetic --labels data/synthetic/labels.csv
 """
 import argparse
 import math
@@ -39,11 +39,11 @@ def make_image(rng: np.random.Generator):
     placed, truth = [], []
     for _ in range(int(rng.integers(4, 10))):
         kind = int(rng.integers(0, 3))
-        size = float(rng.uniform(32, 46))
+        size = float(rng.uniform(42, 58))
         for _ in range(50):
             cx = rng.uniform(MARGIN, W - MARGIN)
             cy = rng.uniform(MARGIN, H - MARGIN)
-            if all(math.hypot(cx - px, cy - py) > size + ps + 25 for px, py, ps in placed):
+            if all(math.hypot(cx - px, cy - py) > size + ps + 40 for px, py, ps in placed):
                 break
         else:
             continue

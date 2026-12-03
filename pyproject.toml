@@ -7,7 +7,7 @@ name = "vision_pipeline"
 version = "0.1.0"
 description = "Classical industrial vision pipeline (OpenCV + NumPy)"
 requires-python = ">=3.10"
-dependencies = ["numpy", "opencv-python", "scikit-learn", "joblib", "matplotlib"]
+dependencies = ["numpy", "opencv-python"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

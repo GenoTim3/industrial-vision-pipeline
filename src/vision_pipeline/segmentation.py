@@ -1,7 +1,8 @@
 """Step 3: segmentation.
 
 Otsu threshold -> objects forced to white (polarity decided from the image
-border, which is assumed to be background) -> morphological clean-up ->
+border, which is assumed to be background) -> morphological clean-up,
+large close + hole filling (for reflective objects) ->
 connected components. Result: an int32 image with a segment number per pixel
 (0 = background, 1..N = segments).
 """
@@ -27,7 +28,16 @@ def threshold(gray: np.ndarray) -> np.ndarray:
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
     binary = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)    # remove specks
     binary = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel)   # fill pinholes
-    return binary
+
+    # Chrome reflects the bright background, so parts of an object can look like
+    # background. Bridge those gaps, then fill any interior holes.
+    big = cv2.getStructuringElement(cv2.MORPH_ELLIPSE,
+                                    (config.CLOSE_KERNEL, config.CLOSE_KERNEL))
+    binary = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, big)
+    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    filled = np.zeros_like(binary)
+    cv2.drawContours(filled, contours, -1, 255, -1)
+    return filled
 
 
 def segment(gray: np.ndarray) -> np.ndarray:

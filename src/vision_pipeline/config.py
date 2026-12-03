@@ -8,7 +8,7 @@ DATA_LABELS = ROOT / "data" / "labels"
 DATA_SYNTHETIC = ROOT / "data" / "synthetic"
 LABELS_CSV = DATA_LABELS / "labels.csv"
 MODELS_DIR = ROOT / "models"
-MODEL_PATH = MODELS_DIR / "classifier.joblib"
+MODEL_PATH = MODELS_DIR / "classifier.npz"
 OUTPUTS_DIR = ROOT / "outputs"
 
 # Camera
@@ -26,7 +26,7 @@ MAX_CLIPPED_PCT = 1.0      # % of pixels at 0 or 255
 BORDER_FRACTION = 0.08     # border strip used to estimate background
 
 # Classes (edit once objects are chosen)
-CLASS_NAMES = {0: "class_a", 1: "class_b", 2: "class_c"}
+CLASS_NAMES = {0: "socket", 1: "wrench", 2: "ratchet"}
 
 # Training
 TRAIN_FRACTION = 0.9
@@ -43,10 +43,35 @@ CLAHE_TILE = 8
 
 # Segmentation (step 3)
 MORPH_KERNEL = 3               # open/close kernel size to clean the mask
+CLOSE_KERNEL = 29              # bridges chrome highlights inside objects (27-31 work; 33+ merges tools)
 
 # Components (step 4)
-MIN_COMPONENT_AREA = 150       # px, ignore specks smaller than this
+MIN_COMPONENT_AREA = 1500      # px at 1280 scale, ignore specks smaller than this
 DROP_BORDER_TOUCHING = True    # objects cut off by the frame are unreliable
 
 # Labels -> components matching (step 6/7)
 LABEL_MATCH_TOL_PX = 12        # max centroid distance to match a label to a component
+
+# Image loading
+MAX_IMAGE_SIDE = 1280          # phone photos are downscaled to this on load
+
+# Scale reference: a coin lying flat on the card (measurement)
+COIN_MODE = "circle"           # "circle": silver coin (quarter) found as a circle
+                               # "color":  copper coin (penny) found by its orange color
+COIN_DIAMETER_MM = 24.26       # quarter. (penny = 19.05, nickel = 21.21, dime = 17.91)
+EXCLUDE_COIN = True            # remove the coin from the list of objects
+MM_PER_PX = None               # set a number to skip coin detection (only for a fixed camera)
+
+# circle mode
+COIN_RADIUS_PX = (30, 90)      # expected coin radius range at 1280 px scale
+COIN_HOUGH_PARAM2 = 40         # lower = more circle candidates
+COIN_MIN_EDGE_COVERAGE = 0.5   # fraction of the circle outline that must sit on an edge
+COIN_MAX_TOOL_OVERLAP = 0.08   # up to this much of the coin may be picked up as "tool"
+COIN_MAX_BLOB_RATIO = 1.6      # ...beyond that, the blob it overlaps must be coin-sized
+                               # (blob area / circle area), otherwise the circle is part of a tool
+
+# color mode
+COIN_HSV_LOW = (5, 70, 60)     # copper hue/saturation/value range (OpenCV HSV, H 0-179)
+COIN_HSV_HIGH = (25, 255, 255)
+COIN_MIN_AREA = 1500           # px at 1280 scale
+COIN_MIN_CIRCULARITY = 0.80    # 1.0 = perfect circle

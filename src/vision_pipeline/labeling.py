@@ -4,7 +4,7 @@ For every unlabeled image, each detected object is highlighted in turn.
 Keys:  0-9 = assign that class id | S = skip object | U = undo | Q = save & quit
 Class ids come from CLASS_NAMES in config.py. Re-running resumes where you left off.
 
-    python -m vision_pipeline.labeling --root data/raw
+    python3 -m vision_pipeline.labeling --root data/raw
 """
 import argparse
 from pathlib import Path
@@ -14,6 +14,7 @@ import numpy as np
 
 from . import config
 from .dataset import list_images, read_labels, write_labels
+from .io_utils import load_image
 from .pipeline import find_objects
 
 MAX_DISPLAY_W = 1280
@@ -45,9 +46,9 @@ def main():
         name = path.relative_to(root).as_posix()
         if name in labels:
             continue
-        image = cv2.imread(str(path))
+        image = load_image(path)
         comps = find_objects(image)[2]
-        scale = min(1.0, MAX_DISPLAY_W / image.shape[1])
+        scale = min(1.0, MAX_DISPLAY_W / image.shape[1], 850 / image.shape[0])
         rows, i = [], 0
         while i < len(comps):
             cv2.imshow("label (0-9, S, U, Q)", draw(image, comps, i, scale))

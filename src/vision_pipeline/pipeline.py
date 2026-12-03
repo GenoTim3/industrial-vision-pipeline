@@ -9,13 +9,15 @@ import argparse
 from dataclasses import dataclass
 
 import cv2
-import joblib
 import numpy as np
 
 from . import config
+from .classifier import load_bundle
 from .components import Component, extract_components
 from .enhancement import enhance
 from .features import extract_features
+from .io_utils import load_image
+from .scale import find_coin
 from .segmentation import segment
 
 
@@ -28,14 +30,22 @@ class Detection:
 
 
 def find_objects(image: np.ndarray):
-    """Steps 2-4. Returns (enhanced, label_image, components)."""
+    """Steps 2-4. Returns (enhanced, label_image, components).
+
+    A scale coin in the frame is not an object, so it is removed here.
+    """
     enhanced = enhance(image)
     labels = segment(enhanced)
-    return enhanced, labels, extract_components(labels)
+    comps = extract_components(labels)
+    if config.EXCLUDE_COIN:
+        coin = find_coin(image, labels > 0)
+        if coin is not None:
+            comps = [c for c in comps if not coin.contains(c.centroid)]
+    return enhanced, labels, comps
 
 
 def load_model(path=config.MODEL_PATH) -> dict:
-    return joblib.load(path)
+    return load_bundle(path)
 
 
 def run_pipeline(image: np.ndarray, bundle: dict | None = None) -> list[Detection]:
@@ -69,7 +79,7 @@ def main():
     p.add_argument("--show", action="store_true")
     args = p.parse_args()
 
-    image = cv2.imread(args.image)
+    image = load_image(args.image)
     if image is None:
         raise SystemExit(f"Cannot read image: {args.image}")
     try:

@@ -7,12 +7,18 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
 # Trained models and generated output are reproducible
+models/*.npz
 models/*.joblib
 outputs/*
 !outputs/figures/
 !outputs/.gitkeep
-# Raw images: commit a small sample or use Git LFS / shared drive if large
-# data/raw/*.png
+
+# photos are too big for git; share them through a shared drive
+data/raw/*
+!data/raw/.gitkeep
+data/scratch/
+
 # generated test data
 data/synthetic/
